@@ -20,14 +20,9 @@ This repository contains the skill package in `zotero-import-literature/`.
 
 ## Required Dependency
 
-This skill depends on `$zotero:Zotero`, the lower-level Zotero Desktop skill that provides helper commands for:
+This skill works with `$zotero:Zotero`. That dependency connects Codex to Zotero Desktop so Codex can read Zotero collections, search existing items, and import BibTeX/RIS through Zotero Connector.
 
-- checking Zotero local API and Connector readiness;
-- listing collections and the currently selected Zotero target;
-- searching existing Zotero records;
-- importing BibTeX/RIS through Zotero Connector.
-
-If `$zotero:Zotero` is not installed or cannot be loaded, Codex should first check whether it can safely install or configure the dependency in the current user's Codex environment. If the action is a new global configuration change, Codex should ask for permission. If the dependency cannot be provided, Zotero writes must not proceed.
+If you have not installed `$zotero:Zotero` yet, ask Codex to install or configure it first. Codex will ask for your approval before making new global configuration changes.
 
 ## Installation
 
@@ -39,11 +34,11 @@ You can ask Codex:
 Install the zotero-import-literature skill from https://github.com/Leestars21/zotero-import-literature into my Codex skills directory and validate it.
 ```
 
-Codex should:
+Codex will usually:
 
 1. Open or clone [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature).
 2. Copy the repository's `zotero-import-literature/` folder into the Codex skills directory.
-3. Run `skill-creator`'s `quick_validate.py` on the installed skill.
+3. Validate that the skill is usable.
 4. Tell the user to start a new Codex chat or refresh the session if the skill does not appear immediately.
 
 ### Option 2: Install manually
@@ -56,7 +51,7 @@ Windows PowerShell example:
 Copy-Item -Recurse .\zotero-import-literature "$env:USERPROFILE\.codex\skills\zotero-import-literature"
 ```
 
-Then validate it:
+Optional: if you already have Codex's `skill-creator` tooling installed, you can run an advanced validation check with:
 
 ```powershell
 conda run -n envpymc5 python "$env:USERPROFILE\.codex\skills\.system\skill-creator\scripts\quick_validate.py" "$env:USERPROFILE\.codex\skills\zotero-import-literature"
@@ -94,11 +89,11 @@ More examples:
 
 ## Important Zotero Behavior
 
-Zotero Connector imports into the currently selected Zotero library or collection. It does not import into a collection by passing a collection name on the command line.
+Zotero Connector imports into the currently selected Zotero library or collection. Before importing, make sure Zotero is currently selecting the collection you want to use.
 
-Before any connector import, Codex should run the selected-target check provided by `$zotero:Zotero` and verify that the selected Zotero target matches the approved destination. Do not import to the library root unless the user explicitly chose the root library.
+If you name a collection in your prompt, Codex will check whether the current Zotero selection matches it. Avoid importing to the library root unless you explicitly want that.
 
-`key-audit` is not a hard gate for ordinary connector-based imports. Run structural audits only when the installed helper exposes such a command and the task involves low-level Zotero maintenance or repair.
+Ordinary literature imports do not require low-level database checks. Low-level maintenance is only relevant when you ask Codex to repair Zotero storage, attachments, or database synchronization issues.
 
 PDF files are treated as metadata sources by default. The skill should use available local tooling such as `pypdf`, `pymupdf`, `pdfinfo`, or Zotero indexed full text to extract embedded XMP, first-page text, visible DOI strings, and visible titles. Do not infer bibliographic metadata from filenames alone.
 
@@ -112,7 +107,7 @@ Useful feedback includes:
 - whether Zotero Desktop is open;
 - whether `$zotero:Zotero` is installed;
 - input type that triggered the issue, such as DOI, title, BibTeX/RIS, or PDF;
-- error messages or Codex blocker reports.
+- error messages or Codex failure reports.
 
 Do not include private Zotero libraries, Zotero databases, API keys, complete PDFs, or other sensitive data in public issues.
 

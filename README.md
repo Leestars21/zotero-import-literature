@@ -20,15 +20,9 @@ Skill 本体位于 `zotero-import-literature/` 目录。
 
 ## 依赖
 
-本 skill 依赖 `$zotero:Zotero`。它负责底层 Zotero Desktop 操作，例如：
+本 skill 需要配合 `$zotero:Zotero` 使用。它负责连接 Zotero Desktop，让 Codex 能够读取 Zotero 分类、搜索已有文献，并通过 Zotero Connector 导入 BibTeX/RIS。
 
-- 检查 Zotero local API 和 Connector 是否可用；
-- 列出 Zotero collections；
-- 读取当前 Zotero 选中的 library/collection；
-- 搜索已有 Zotero 文献；
-- 通过 Zotero Connector 导入 BibTeX/RIS。
-
-如果 `$zotero:Zotero` 没有安装或无法加载，Codex 应先判断当前用户环境是否可以安全安装或配置该依赖。涉及新的全局配置变更时，应先征得用户许可；如果依赖无法提供，则不应继续执行 Zotero 写入操作。
+如果你还没有安装 `$zotero:Zotero`，可以让 Codex 先帮你安装或配置它。涉及全局配置变更时，Codex 会先向你确认。
 
 ## 安装方式
 
@@ -40,11 +34,11 @@ Skill 本体位于 `zotero-import-literature/` 目录。
 请从 https://github.com/Leestars21/zotero-import-literature 安装 zotero-import-literature skill 到我的 Codex skills 目录，并验证它可用。
 ```
 
-Codex 应执行的动作是：
+Codex 通常会帮你完成：
 
 1. 打开或克隆 [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature)。
 2. 复制仓库中的 `zotero-import-literature/` 文件夹到 Codex skills 目录。
-3. 运行 `skill-creator` 的 `quick_validate.py` 校验 skill。
+3. 校验 skill 是否可用。
 4. 如新对话中未立即显示该 skill，提示用户重开 Codex 对话或刷新会话。
 
 ### 方式二：手动安装
@@ -57,7 +51,7 @@ Windows PowerShell 示例：
 Copy-Item -Recurse .\zotero-import-literature "$env:USERPROFILE\.codex\skills\zotero-import-literature"
 ```
 
-然后验证：
+可选：如果你已经安装了 Codex 的 `skill-creator` 工具，可以用下面的命令做一次高级验证：
 
 ```powershell
 conda run -n envpymc5 python "$env:USERPROFILE\.codex\skills\.system\skill-creator\scripts\quick_validate.py" "$env:USERPROFILE\.codex\skills\zotero-import-literature"
@@ -74,17 +68,17 @@ Skill is valid!
 ## 使用示例
 
 ```text
-Use $zotero-import-literature to import these DOIs into my "Graph ML" Zotero collection:
+使用 $zotero-import-literature 把这些 DOI 导入到我的 Zotero「Graph ML」分类中：
 10.1145/nnnnnnn.nnnnnnn
 10.1109/example.2024.123456
 ```
 
 ```text
-Use $zotero-import-literature to import these paper titles into the currently selected Zotero collection. Deduplicate first and show anything that needs review.
+使用 $zotero-import-literature 把这些论文题目导入到 Zotero 当前选中的分类中。请先去重，并列出需要人工复核的条目。
 ```
 
 ```text
-Use $zotero-import-literature to extract metadata from these PDFs and import only clean records into my "Survey Papers" Zotero collection. Do not attach PDFs unless I explicitly approve it.
+使用 $zotero-import-literature 从这些 PDF 中提取元数据，只把干净记录导入到我的 Zotero「Survey Papers」分类中。除非我明确批准，否则不要附加 PDF 文件。
 ```
 
 更多示例见：
@@ -95,11 +89,11 @@ Use $zotero-import-literature to extract metadata from these PDFs and import onl
 
 ## 重要注意事项
 
-Zotero Connector 会导入到 Zotero 当前选中的 library 或 collection。它不是通过命令行传入 collection name 来指定目标位置。
+Zotero Connector 会导入到 Zotero 当前选中的 library 或 collection。开始导入前，请确认 Zotero 里当前选中的分类就是你想导入的位置。
 
-因此，在任何 connector 导入前，Codex 都应使用 `$zotero:Zotero` 提供的 selected-target 检查，并确认当前 Zotero 目标与用户批准的目标一致。除非用户明确选择根 library，否则不要导入到根 library。
+如果你在提示词里指定了分类名，Codex 会核对当前 Zotero 选中位置是否匹配。除非你明确选择根 library，否则不建议导入到根 library。
 
-`key-audit` 不是普通 connector 导入的强制步骤。只有当已安装的 helper 提供该命令，并且任务涉及低层 Zotero 维护或修复时，才把它作为额外诊断。
+普通文献导入不需要做底层数据库检查。只有在你要求修复 Zotero 存储、附件或数据库同步问题时，Codex 才会进入低层维护流程。
 
 PDF 默认作为元数据来源。应优先使用本地可用工具，例如 `pypdf`、`pymupdf`、`pdfinfo` 或 Zotero indexed full text，提取 XMP、首页文本、可见 DOI 和标题。不要只根据文件名猜测书目信息。
 
@@ -111,7 +105,7 @@ PDF 默认作为元数据来源。应优先使用本地可用工具，例如 `py
 - Zotero Desktop 是否已打开；
 - 是否已安装 `$zotero:Zotero`；
 - 触发问题的输入类型，例如 DOI、标题、BibTeX/RIS 或 PDF；
-- 错误信息或 Codex 的阻塞说明。
+- 错误信息或 Codex 给出的失败原因。
 
 请不要在 issue 中粘贴私有文献库、Zotero 数据库、API key、完整 PDF 或其他敏感资料。
 
