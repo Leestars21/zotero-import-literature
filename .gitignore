@@ -1,0 +1,25 @@
+.DS_Store
+Thumbs.db
+
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local work files
+work/
+tmp/
+*.tmp
+*.log
+
+# Zotero/user data must never be committed
+zotero.sqlite
+zotero.sqlite.*
+storage/
+*.pdf
+*.ris
+*.bib
+!examples/*.ris
+!examples/*.bib

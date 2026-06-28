@@ -1,0 +1,4 @@
+source	action	title	authors	year	venue	DOI	destination	note
+doi:10.1145/nnnnnnn.nnnnnnn	import	Example Paper Title	Alice Zhang; Bob Lee	2024	Example Conference	10.1145/nnnnnnn.nnnnnnn	Zotero Collection Name	metadata verified by DOI lookup
+title:Already In Zotero	skip-existing	Already In Zotero	Chen Wang	2022	Example Journal	10.0000/example.existing	Zotero Collection Name	existing Zotero item key: ABCD2345
+pdf:paper-scan.pdf	needs-review	Uncertain Scanned Paper		2021		UNKNOWN	Zotero Collection Name	scanned PDF needs OCR or manual metadata check

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zotero Literature Import"
+  short_description: "Batch import checked Zotero references"
+  default_prompt: "Use $zotero-import-literature to import paper titles or PDFs into a specified Zotero collection after deduplication."
