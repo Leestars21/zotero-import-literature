@@ -4,6 +4,8 @@
 
 Codex skill for importing academic literature into Zotero with metadata checks, deduplication, destination collection verification, and post-import validation.
 
+Project website: [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature)
+
 This repository contains the skill package in `zotero-import-literature/`.
 
 ## Features
@@ -34,18 +36,19 @@ If `$zotero:Zotero` is not installed or cannot be loaded, Codex should first che
 You can ask Codex:
 
 ```text
-Install the zotero-import-literature skill from this repository into my Codex skills directory and validate it.
+Install the zotero-import-literature skill from https://github.com/Leestars21/zotero-import-literature into my Codex skills directory and validate it.
 ```
 
 Codex should:
 
-1. Copy the repository's `zotero-import-literature/` folder into the Codex skills directory.
-2. Run `skill-creator`'s `quick_validate.py` on the installed skill.
-3. Tell the user to start a new Codex chat or refresh the session if the skill does not appear immediately.
+1. Open or clone [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature).
+2. Copy the repository's `zotero-import-literature/` folder into the Codex skills directory.
+3. Run `skill-creator`'s `quick_validate.py` on the installed skill.
+4. Tell the user to start a new Codex chat or refresh the session if the skill does not appear immediately.
 
 ### Option 2: Install manually
 
-Copy the repository's `zotero-import-literature/` folder into your Codex skills directory.
+Open [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature), download or clone the repository, then copy the repository's `zotero-import-literature/` folder into your Codex skills directory.
 
 Windows PowerShell example:
 

@@ -4,6 +4,8 @@
 
 这是一个用于 Zotero 文献导入的 Codex skill。它不会直接替代 Zotero，而是让 Codex 在导入前完成元数据检查、去重、目标分类确认，并在导入后复查结果，降低重复导入、导入到错误分类、PDF 元数据误判等问题。
 
+项目主页：[Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature)
+
 Skill 本体位于 `zotero-import-literature/` 目录。
 
 ## 功能
@@ -35,18 +37,19 @@ Skill 本体位于 `zotero-import-literature/` 目录。
 你可以在 Codex 中对它说：
 
 ```text
-请把这个仓库里的 zotero-import-literature skill 安装到我的 Codex skills 目录，并验证它可用。
+请从 https://github.com/Leestars21/zotero-import-literature 安装 zotero-import-literature skill 到我的 Codex skills 目录，并验证它可用。
 ```
 
 Codex 应执行的动作是：
 
-1. 复制仓库中的 `zotero-import-literature/` 文件夹到 Codex skills 目录。
-2. 运行 `skill-creator` 的 `quick_validate.py` 校验 skill。
-3. 如新对话中未立即显示该 skill，提示用户重开 Codex 对话或刷新会话。
+1. 打开或克隆 [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature)。
+2. 复制仓库中的 `zotero-import-literature/` 文件夹到 Codex skills 目录。
+3. 运行 `skill-creator` 的 `quick_validate.py` 校验 skill。
+4. 如新对话中未立即显示该 skill，提示用户重开 Codex 对话或刷新会话。
 
 ### 方式二：手动安装
 
-将仓库里的 `zotero-import-literature/` 目录复制到你的 Codex skills 目录。
+打开项目主页 [Leestars21/zotero-import-literature](https://github.com/Leestars21/zotero-import-literature)，下载或克隆仓库，然后将仓库里的 `zotero-import-literature/` 目录复制到你的 Codex skills 目录。
 
 Windows PowerShell 示例：
 
