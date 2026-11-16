@@ -14,15 +14,15 @@ This repository contains the skill package in `zotero-import-literature/`.
 - Validates bibliographic metadata before importing, with DOI-first lookup when possible.
 - Deduplicates both within the current batch and against the existing Zotero library.
 - Requires an explicit destination collection or a clearly approved current Zotero selection before writing.
-- Imports clean records through Zotero Connector as BibTeX or RIS.
+- Imports checked records through a capable Zotero MCP or Zotero Connector.
 - Re-searches imported items and reports imported, skipped, duplicate, and review-needed records separately.
 - Treats PDFs as metadata sources by default; attaching PDF files is a separate action.
 
 ## Required Dependency
 
-This skill works with `$zotero:Zotero`. That dependency connects Codex to Zotero Desktop so Codex can read Zotero collections, search existing items, and import BibTeX/RIS through Zotero Connector.
+This skill requires a usable Zotero integration. It can use a Zotero MCP with the required operations (such as llm-for-zotero), or `$zotero:Zotero` and Zotero Connector. Import formats, destination handling, and attachment behavior differ by integration and must be checked before use.
 
-If you have not installed `$zotero:Zotero` yet, ask Codex to install or configure it first. Codex will ask for your approval before making new global configuration changes.
+If no import tool is available, Codex can still prepare the records and report the missing capability; a read-only connection cannot import them.
 
 ## Installation
 

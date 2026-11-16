@@ -14,15 +14,15 @@ Skill 本体位于 `zotero-import-literature/` 目录。
 - 导入前检查书目信息，优先使用 DOI 做元数据核验。
 - 在当前导入批次内去重，并与 Zotero 已有馆藏去重。
 - 写入前要求明确目标 Zotero collection，或明确批准使用当前选中的 Zotero 位置。
-- 通过 Zotero Connector 导入干净的 BibTeX/RIS 记录。
+- 根据可用能力，通过 Zotero MCP 或 Zotero Connector 导入已核验的记录。
 - 导入后重新搜索 Zotero 记录，并分别报告已导入、已存在跳过、输入重复跳过、需要人工复核的条目。
 - 对 PDF 默认只提取元数据；是否附加 PDF 文件是单独动作。
 
 ## 依赖
 
-本 skill 需要配合 `$zotero:Zotero` 使用。它负责连接 Zotero Desktop，让 Codex 能够读取 Zotero 分类、搜索已有文献，并通过 Zotero Connector 导入 BibTeX/RIS。
+本 skill 需要可用的 Zotero 集成。它可以使用支持相应操作的 Zotero MCP（例如 llm-for-zotero），也可以使用 `$zotero:Zotero` 及 Zotero Connector。不同工具支持的导入格式、目标分类和附件行为可能不同，使用前需要确认实际能力。
 
-如果你还没有安装 `$zotero:Zotero`，可以让 Codex 先帮你安装或配置它。涉及全局配置变更时，Codex 会先向你确认。
+如果没有可用的导入工具，Codex 仍可整理待导入文献并说明缺少的能力；只支持读取的连接不能完成导入。
 
 ## 安装方式
 

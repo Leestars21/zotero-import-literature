@@ -1,6 +1,6 @@
 ---
 name: zotero-import-literature
-description: "Import academic literature into Zotero from paper titles, DOI lists, BibTeX/RIS, URLs, or PDFs. Use when the user asks to import/add papers, references, citations, literature, paper titles, or paper PDFs into Zotero, including 导入文献, 论文题目导入, PDF导入Zotero, 去重导入, or 导入到Zotero分类. Requires an installed $zotero:Zotero skill, explicit destination collection, metadata/DOI validation, deduplication, and post-import verification."
+description: "Import academic literature into Zotero from paper titles, DOI lists, BibTeX/RIS, URLs, or PDFs. Use when the user asks to import/add papers, references, citations, literature, paper titles, or paper PDFs into Zotero, including 导入文献, 论文题目导入, PDF导入Zotero, 去重导入, or 导入到Zotero分类. Use an available Zotero integration, confirm the destination, validate metadata, deduplicate, and verify imports."
 ---
 
 # Zotero Import Literature
@@ -9,7 +9,7 @@ Use this skill to prepare, deduplicate, import, and verify academic references i
 
 ## Non-Negotiable Gates
 
-1. Load and follow `$zotero:Zotero` before any Zotero operation. Use its helper commands for status checks, collection listing, searching, and BibTeX/RIS imports. If `$zotero:Zotero` is not installed or cannot be loaded, first check whether it can be installed or configured safely in the current user's Codex environment. If it can, ask for permission only when the install/configuration is a new global change; if it cannot, stop Zotero writes and report the missing dependency.
+1. Discover available Zotero integrations and their actual capabilities. Prefer an available Zotero MCP when it supports the required operation; use `$zotero:Zotero` helpers as an alternative where installed. Load and follow that skill when using its helpers. An MCP used only for reads does not establish that importing is available. If no integration can perform a required operation, continue safe preparation and report the missing capability; do not claim an import succeeded.
 2. Do not import anything unless the user has specified a destination Zotero collection/class, collection key, or explicitly says to use the currently selected Zotero collection.
 3. If the destination is missing, ambiguous, library-root only, or not currently selected when using connector import, resolve the target before writing. Use available collection data or the current Zotero selection when it is unambiguous; otherwise ask the user to name/select the target collection and optionally list available collections.
 4. Check metadata before import. DOI is a high-priority field: normalize it, verify it against a reliable metadata source when possible, and never invent one.
@@ -27,7 +27,9 @@ For PDFs, extract metadata from embedded XMP, first pages, and visible DOI/title
 
 ### 2. Zotero Readiness and Destination
 
-Use the commands from `$zotero:Zotero`:
+When a Zotero MCP is available, inspect its current tool schemas and confirm the intended library and collection. For `llm-for-zotero`, `library_search` with `entity: collections`, `mode: list`, and `view: tree` lists collections; match the full path and library and retain the returned numeric collection ID. Search may be scoped to the selected library by default, so set the library explicitly when necessary and supported. A collection key, name, and numeric ID are distinct identifiers; do not guess conversions. If the user asks for the current selection, verify the selected collection through an available supported interface before writing.
+
+Alternatively, when `$zotero:Zotero` is available, use its commands:
 
 ```bash
 python3 <plugin-root>/skills/zotero/scripts/zotero.py status --json
@@ -35,9 +37,9 @@ python3 <plugin-root>/skills/zotero/scripts/zotero.py collections --json
 python3 <plugin-root>/skills/zotero/scripts/zotero.py selected-target --json
 ```
 
-If local API or connector readiness fails, follow `$zotero:Zotero` recovery steps and report the exact blocker if it cannot be fixed.
+If the selected integration fails, use another available supported integration when appropriate and report any unresolved blocker.
 
-If the user named a collection, match it against `collections --json`. If exactly one collection matches, use it. If multiple or zero matches are found, ask the user to choose.
+If the user named a collection, match it against the returned collection list. If exactly one collection matches in the intended library, use it. If multiple or zero matches are found, ask the user to choose.
 
 Connector import writes to Zotero's currently selected library/collection, not to a collection name passed on the command line. If the user named a destination, run `selected-target --json` before import and confirm the selected target matches that destination. If it does not match, ask the user to select the target collection in Zotero or explicitly approve using the current selection. Do not import to the library root unless the user explicitly chose the root library.
 
@@ -65,7 +67,9 @@ Deduplicate in two layers:
 1. Within the candidate batch, compare normalized DOI first, then normalized title, then title + first author + year.
 2. Against Zotero, search by DOI when available, then exact/near-exact title, then author-year/title combinations.
 
-Use `$zotero:Zotero` search/inventory commands for Zotero checks:
+Use the available Zotero MCP search, or `$zotero:Zotero` search/inventory commands, for Zotero checks. For `llm-for-zotero`, use `library_search` with `entity: items`, `mode: search`, and DOI or title; inspect returned metadata and collection membership, result limits, and pagination. Search the intended library, not just the target collection, to catch existing items elsewhere. A truncated or failed search does not prove absence.
+
+For the helper route:
 
 ```bash
 python3 <plugin-root>/skills/zotero/scripts/zotero.py search "<doi-or-title>" --json
@@ -96,7 +100,9 @@ Actions should be `import`, `skip-existing`, `skip-duplicate-input`, `needs-revi
 
 ### 6. Import
 
-Import only approved non-duplicate records. Prefer BibTeX unless RIS better preserves the supplied metadata. Write the temporary import file in the current workspace or a scratch/work directory, not in the skill directory.
+Import only user-authorized, non-duplicate records whose target and metadata pass the gates. Inspect the available write tool's current schema and effects before choosing it. With `llm-for-zotero`, `library_import` supports identifiers, local files, and manual metadata and accepts an explicit target collection ID; use a verified ID in the intended library and select a mode consistent with the user's requested scope. In particular, file import may attach files, so use it only when the user requested attachment import. Check identifier-import attachment behavior before using it when attachment scope matters. Do not assume BibTeX/RIS file support or attachment behavior without confirming the current tool's capabilities.
+
+If using `$zotero:Zotero`, prefer BibTeX unless RIS better preserves the supplied metadata. Write the temporary import file in the current workspace or a scratch/work directory, not in the skill directory.
 
 Immediately before importing, re-check the selected Zotero target when using connector import, because the helper imports into the currently selected library/collection:
 
@@ -107,6 +113,8 @@ python3 <plugin-root>/skills/zotero/scripts/zotero.py import-ris --file new-refe
 ```
 
 Do not use `--yes` unless the target shown by `selected-target --json` matches the approved destination, the import file contains only clean `import` rows, and the user's request clearly authorizes the write to that destination.
+
+Treat a timeout or ambiguous write result as unknown, not as failure or success: re-query the intended library and collection before any retry, and avoid importing records already created.
 
 Do not create collections, items, or attachments by writing directly to `zotero.sqlite` during normal import work. If the task context indicates low-level Zotero repair, storage repair, invalid-key repair, or attachment/database synchronization is needed, decide from the current environment whether the repair can be done safely. If the user has this environment, the files are accessible, backups can be made, and Zotero can be closed, perform the repair path instead of merely refusing. If any required condition is missing, do not write; report the missing condition and continue only with safe read-only checks.
 
@@ -119,7 +127,7 @@ Do not create collections, items, or attachments by writing directly to `zotero.
 
 ### 7. Post-Import Verification
 
-After import, re-search each imported item by DOI or title. Compare the Zotero record against the manifest for title, creators, year, venue, and DOI. Check the destination collection when the returned item data exposes collection membership.
+After import, re-search each imported item by DOI or title. Compare the Zotero record against the manifest for title, creators, year, venue, and DOI. Verify destination membership using a supported collection-membership query, such as `llm-for-zotero` `library_read` with `sections: [collections]`, or search with collection data. If membership cannot be checked, report it as unverified rather than claiming full success.
 
 If the installed `$zotero:Zotero` helper exposes a structural audit command, it may be run as an additional diagnostic after unusual low-level maintenance. Do not block ordinary connector-based imports on a helper command that is not available.
 
